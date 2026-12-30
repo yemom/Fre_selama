@@ -1,0 +1,42 @@
+name: fre_selama
+description: "ፍሬ ሰላማ (Fre Selama) — Offline-first Ethiopian Orthodox Tewahedo Mezmur & Lyrics Library."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  drift: ^2.36.0
+  sqlite3_flutter_libs: ^0.5.42
+  sqlite3: ^3.5.2
+  path_provider: ^2.1.6
+  path: ^1.9.1
+  http: ^1.6.0
+  flutter_riverpod: ^2.6.1
+  connectivity_plus: ^6.1.5
+  crypto: ^3.0.7
+  uuid: ^4.5.3
+  intl: ^0.20.2
+  flutter_secure_storage: ^9.2.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  drift_dev: ^2.36.0
+  build_runner: ^2.15.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/branding/fre_selama_logo.png
+    - assets/images/historical_manuscript.png
+    - assets/images/illuminated_page.png
+    - assets/images/open_manuscript.png
+    - assets/images/reader_manuscript.png
+
+

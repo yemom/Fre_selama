@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+:root {
+  --bg-parchment: #f5ebd4;
+  --surface-parchment: #efe3ca;
+  --surface-card: #fffaf1;
+  --manuscript-indigo: #263c63;
+  --deep-indigo: #192a46;
+  --illuminated-gold: #c49a42;
+  --vermilion: #b95135;
+  --muted-teal: #52766c;
+  --text-charcoal: #28231d;
+  --text-muted: #73533a;
+  --border-sand: #d0bc94;
+}
+
+body {
+  background-color: var(--bg-parchment);
+  color: var(--text-charcoal);
+  font-family: var(--font-noto-ethiopic), var(--font-inter), system-ui, sans-serif;
+}
+
+.ethiopic-serif {
+  font-family: var(--font-noto-serif-ethiopic), var(--font-noto-ethiopic), serif;
+}
+
+

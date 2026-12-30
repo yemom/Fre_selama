@@ -1,11 +1,18 @@
+<<<<<<< HEAD
 # ፍሬ ሰላማ ሰ/ት ቤት | Fre Selama
 
 ### Ethiopian Orthodox Tewahedo Mezmur Lyrics & Offline-First Digital Library
+=======
+# ፍሬ ሰላማ ሰ/ት ቤት (Fre Selama)
+
+Ethiopian Orthodox Tewahedo Mezmur & Lyrics Library — an offline-first, multilingual, culturally authentic digital Mezmur library with unified Super Admin authentication across Web and Mobile.
+>>>>>>> aaabd84 ( feat: implement secure persistent Super Admin authentication, environment-based credentials, multi-admin management, role-based access control, mobile and web session restoration, automatic token refresh, and Docker deployment)
 
 <p align="center">
   <strong>Preserving spiritual heritage through modern technology.</strong>
 </p>
 
+<<<<<<< HEAD
 <p align="center">
   A multilingual, offline-first Ethiopian Orthodox Tewahedo Mezmur application designed to make spiritual lyrics accessible, searchable, organized and available anywhere.
 </p>
@@ -1118,3 +1125,19 @@ The repository should contain a `LICENSE` file reflecting the actual software li
   <br/><br/>
   Designed and developed by <strong>Esrom Basazinaw</strong>.
 </p>
+=======
+- `apps/mobile` — Flutter mobile app (Android & iOS) with Drift/SQLite offline-first storage, FTS5 Ethiopic-aware search, cursor-based sync, Navigation Drawer, integrated **Mobile Super Admin** panel, and **About / Developer Profile**.
+- `apps/admin-web` — Next.js 15 Super Admin dashboard (`/login`, `/dashboard`, `/mezmurs`, `/categories`, `/review-queue`, `/revisions`, `/contributions`, `/users`, `/roles`, `/audit-logs`, `/settings`).
+- `services/api` — Java Spring Boot 3 modular monolith REST API (`/api/v1`) with PostgreSQL, Flyway migrations (`V1`–`V3`), JWT + refresh-token rotation, RBAC, and OpenAPI docs.
+- `docs/` — SRS/SDS summary, installation guide, and Mermaid architecture/ERD/UML/sequence diagrams.
+- `docker-compose.yml` / `docker-compose.dev.yml` / `docker-compose.prod.yml` — Containerized PostgreSQL, Spring Boot API, and Next.js Admin Web.
+
+## Quick Access (Local)
+
+- **Next.js Super Admin Web**: `http://localhost:3000/login`
+- **Spring Boot REST API**: `http://localhost:8080/api/v1`
+- **API Health Check**: `http://localhost:8080/actuator/health`
+- **Swagger / OpenAPI UI**: `http://localhost:8080/swagger-ui.html`
+
+See [docs/INSTALLATION.md](docs/INSTALLATION.md) for Windows PowerShell Docker setup, initial Super Admin bootstrap, mobile API configuration, and troubleshooting.
+>>>>>>> aaabd84 ( feat: implement secure persistent Super Admin authentication, environment-based credentials, multi-admin management, role-based access control, mobile and web session restoration, automatic token refresh, and Docker deployment)
