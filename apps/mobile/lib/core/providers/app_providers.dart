@@ -10,7 +10,7 @@ import '../database/database_connection.dart';
 
 const String defaultApiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
-  defaultValue: 'http://10.0.2.2:8080/api/v1',
+  defaultValue: 'http://10.0.2.2:8088/api/v1',
 );
 
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
@@ -151,8 +151,15 @@ class SyncNotifier extends StateNotifier<SyncStatusSnapshot> {
 
   Future<void> initStatus() async {
     final local = await engine.getLocalSyncState();
-    final connectivity = await Connectivity().checkConnectivity();
-    final isOffline = connectivity.every((c) => c == ConnectivityResult.none);
+    bool isOffline = false;
+    try {
+      final connectivity = await Connectivity()
+          .checkConnectivity()
+          .timeout(const Duration(seconds: 2));
+      isOffline = connectivity.every((c) => c == ConnectivityResult.none);
+    } catch (_) {
+      isOffline = true;
+    }
     final count = await repo.getMezmurCount();
 
     state = SyncStatusSnapshot(
@@ -183,6 +190,23 @@ class SyncNotifier extends StateNotifier<SyncStatusSnapshot> {
         if (mounted) state = snapshot;
       },
     );
+  }
+
+  /// Automatically synchronizes new published Mezmurs when the device is online,
+  /// without blocking offline-first startup if the server is unreachable.
+  Future<void> syncIfOnline() async {
+    final connectivity = await Connectivity().checkConnectivity();
+    if (connectivity.every((c) => c == ConnectivityResult.none)) {
+      return;
+    }
+    try {
+      final hasUpdates = await engine.hasNewContent();
+      if (hasUpdates) {
+        await syncNow();
+      }
+    } catch (_) {
+      // Offline or server unreachable: keep existing local SQLite library intact.
+    }
   }
 }
 

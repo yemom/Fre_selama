@@ -94,10 +94,12 @@ export function MezmurEditorForm({ initial, onSaved }: Props) {
   const [newCategorySlug, setNewCategorySlug] = useState("");
   const [creatingCategory, setCreatingCategory] = useState(false);
   const [canManageTaxonomy, setCanManageTaxonomy] = useState(false);
+  const [canPublish, setCanPublish] = useState(false);
 
   useEffect(() => {
     const user = getStoredUser();
     setCanManageTaxonomy(user?.roles.includes("SUPER_ADMIN") === true || user?.permissions.includes("TAXONOMY_MANAGE") === true);
+    setCanPublish(user?.roles.includes("SUPER_ADMIN") === true || user?.permissions.includes("MEZMUR_PUBLISH") === true);
     Promise.all([
       api.listLanguages(),
       api.listCategories(),
@@ -212,8 +214,7 @@ export function MezmurEditorForm({ initial, onSaved }: Props) {
     setStep((current) => Math.min(2, current + 1));
   }
 
-  async function handleSave(e: React.FormEvent) {
-    e.preventDefault();
+  async function saveMezmur(publishNow: boolean) {
     setError(null);
     if (!primaryTitle.trim()) return setError("Enter a Mezmur title first.");
     if (!categoryId) return setError("Choose a category before saving this Mezmur.");
@@ -241,13 +242,32 @@ export function MezmurEditorForm({ initial, onSaved }: Props) {
       artists: selectedArtistId
         ? [{ artistId: selectedArtistId, roleLabel: "ZEMARI" }]
         : [],
-      renditions,
+      renditions: renditions.map((r) => ({
+        ...r,
+        title: r.title.trim() || primaryTitle.trim(),
+      })),
     };
 
     try {
-      const saved = initial
+      let saved = initial
         ? await api.updateMezmur(initial.id, payload)
         : await api.createMezmur(payload);
+
+      if (publishNow && canPublish) {
+        if (saved.workflowStatus === "DRAFT" || saved.workflowStatus === "CHANGES_REQUESTED") {
+          saved = await api.submitReview(saved.id);
+        }
+        if (saved.workflowStatus === "SUBMITTED_FOR_REVIEW") {
+          saved = await api.startReview(saved.id);
+        }
+        if (saved.workflowStatus === "UNDER_REVIEW") {
+          saved = await api.approveMezmur(saved.id);
+        }
+        if (saved.workflowStatus === "APPROVED") {
+          saved = await api.publishMezmur(saved.id, initial ? "Updated and published by Super Admin" : "Initial publication");
+        }
+      }
+
       if (onSaved) {
         onSaved(saved);
       } else {
@@ -258,6 +278,11 @@ export function MezmurEditorForm({ initial, onSaved }: Props) {
     } finally {
       setSaving(false);
     }
+  }
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    await saveMezmur(canPublish);
   }
 
   const previewRendition = renditions[Math.min(previewRenditionIndex, Math.max(0, renditions.length - 1))];
@@ -656,7 +681,35 @@ export function MezmurEditorForm({ initial, onSaved }: Props) {
         {step < 2 ? (
           <button type="button" onClick={continueStep} className="rounded-lg bg-[var(--manuscript-indigo)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--deep-indigo)]">Continue</button>
         ) : (
-          <button type="submit" disabled={saving} className="rounded-lg bg-[var(--manuscript-indigo)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--deep-indigo)] disabled:opacity-60">{saving ? "Saving…" : initial ? "Save Draft Changes" : "Save Draft"}</button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {canPublish && (
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => saveMezmur(false)}
+                className="rounded-lg border border-[var(--border-sand)] bg-white px-4 py-2.5 text-sm font-medium text-[var(--text-charcoal)] hover:bg-[var(--surface-parchment)] disabled:opacity-60"
+              >
+                {saving ? "Saving…" : "Save as Draft"}
+              </button>
+            )}
+            <button
+              type="submit"
+              disabled={saving}
+              className="rounded-lg bg-[var(--manuscript-indigo)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--deep-indigo)] disabled:opacity-60"
+            >
+              {saving
+                ? canPublish
+                  ? "Publishing…"
+                  : "Saving…"
+                : canPublish
+                ? initial
+                  ? "Save & Publish Mezmur"
+                  : "Save & Post Mezmur"
+                : initial
+                ? "Save Draft Changes"
+                : "Save Draft"}
+            </button>
+          </div>
         )}
       </div>
     </form>

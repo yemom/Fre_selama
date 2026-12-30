@@ -9,6 +9,7 @@ import '../../shared/widgets/manuscript_components.dart';
 import '../catalog/mezmur_details_screen.dart';
 import '../favorites/favorites_screen.dart';
 import '../reader/mezmur_reader_screen.dart';
+import '../sync/data/sync_engine.dart';
 
 class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({super.key});
@@ -21,6 +22,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   List<Playlist> _playlists = [];
   List<Mezmur> _recent = [];
   List<Mezmur> _favorites = [];
+  List<Mezmur> _allMezmurs = [];
   int _downloadedCount = 0;
 
   @override
@@ -34,12 +36,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final list = await repo.getPlaylists();
     final recent = await repo.getRecentlyRead(limit: 5);
     final favorites = await repo.getFavoriteMezmurs();
+    final allMezmurs = await repo.getRecentMezmurs(limit: 500);
     final count = await repo.getMezmurCount();
     if (mounted) {
       setState(() {
         _playlists = list;
         _recent = recent;
         _favorites = favorites;
+        _allMezmurs = allMezmurs;
         _downloadedCount = count;
       });
     }
@@ -107,12 +111,26 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<SyncStatusSnapshot>(syncProvider, (prev, next) {
+      if (next.kind == SyncStatusKind.syncCompleted &&
+          prev?.kind != SyncStatusKind.syncCompleted) {
+        _load();
+      }
+    });
     final strings = AppStrings(ref.watch(settingsProvider).languageCode);
 
     return Scaffold(
       appBar: AppBar(
         title: Text(strings.navLibrary),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.sync),
+            tooltip: strings.syncNow,
+            onPressed: () async {
+              await ref.read(syncProvider.notifier).syncNow();
+              await _load();
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.add),
             tooltip: 'Create Playlist',
@@ -169,6 +187,37 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 .take(4)
                 .map((m) => _collectionTile(m, Icons.favorite_border_rounded)),
           ],
+          const SizedBox(height: 18),
+          ManuscriptSectionTitle(
+            'Mezmur Library (${_allMezmurs.length})',
+            actionLabel: strings.syncNow,
+            onAction: () async {
+              await ref.read(syncProvider.notifier).syncNow();
+              await _load();
+            },
+          ),
+          if (_allMezmurs.isEmpty)
+            Card(
+              child: ListTile(
+                leading: const Icon(
+                  Icons.cloud_download_outlined,
+                  color: AppTokens.primaryIndigo,
+                ),
+                title: const Text('No Mezmurs downloaded yet'),
+                subtitle: const Text(
+                  'Tap Sync Now while online to download all published Mezmurs.',
+                ),
+                trailing: const Icon(Icons.sync),
+                onTap: () async {
+                  await ref.read(syncProvider.notifier).syncNow();
+                  await _load();
+                },
+              ),
+            )
+          else
+            ..._allMezmurs.map(
+              (m) => _collectionTile(m, Icons.menu_book_outlined),
+            ),
           const SizedBox(height: 18),
           ManuscriptSectionTitle(
             'Playlists',

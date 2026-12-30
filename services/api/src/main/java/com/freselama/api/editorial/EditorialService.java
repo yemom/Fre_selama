@@ -376,7 +376,14 @@ public class EditorialService {
                 req.featured()
         );
 
+        boolean hadChildren = !mezmur.getArtists().isEmpty() || !mezmur.getRenditions().isEmpty();
         mezmur.getArtists().clear();
+        mezmur.getRenditions().clear();
+        if (hadChildren) {
+            // Flush orphan deletions before re-inserting so unique constraints
+            // (uq_mezmur_artist, uq_mezmur_language_type) are not violated by Hibernate insert ordering.
+            mezmurRepository.flush();
+        }
         if (req.artists() != null) {
             for (CatalogDtos.MezmurArtistRef ref : req.artists()) {
                 Artist artist = artistRepository.findById(ref.artistId())
@@ -385,7 +392,6 @@ public class EditorialService {
             }
         }
 
-        mezmur.getRenditions().clear();
         for (CatalogDtos.UpsertRenditionRequest rReq : req.renditions()) {
             Language language = languageRepository.findByCodeIgnoreCase(rReq.languageCode())
                     .orElseThrow(() -> new ResourceNotFoundException("Language", rReq.languageCode()));

@@ -92,6 +92,15 @@ public class UserAdminController {
         return authService.updateUserRoles(id, request, actor);
     }
 
+    @DeleteMapping("/users/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAuthority('USER_MANAGE') or hasRole('SUPER_ADMIN')")
+    public void deleteAdminUser(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal UserPrincipal actor) {
+        authService.deleteAdminUser(id, actor);
+    }
+
     @GetMapping("/users/{id}/audit-logs")
     @PreAuthorize("hasAuthority('AUDIT_READ') or hasRole('SUPER_ADMIN')")
     public PageResponse<AuditLog> getUserAuditLogs(
@@ -105,6 +114,15 @@ public class UserAdminController {
     @PreAuthorize("hasAuthority('USER_MANAGE') or hasRole('SUPER_ADMIN')")
     public List<Role> listRoles() {
         return roleRepository.findAll();
+    }
+
+    @PutMapping("/roles/{id}")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    public Role updateRole(
+            @PathVariable UUID id,
+            @Valid @RequestBody AuthDtos.UpdateRoleRequest request,
+            @AuthenticationPrincipal UserPrincipal actor) {
+        return authService.updateRole(id, request, actor);
     }
 
     @GetMapping("/permissions")

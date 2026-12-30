@@ -1,18 +1,15 @@
 import type { Metadata } from "next";
-import { Inter, Noto_Sans_Ethiopic, Noto_Serif_Ethiopic } from "next/font/google";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+import "@fontsource/inter/700.css";
+import "@fontsource/noto-sans-ethiopic/400.css";
+import "@fontsource/noto-sans-ethiopic/500.css";
+import "@fontsource/noto-sans-ethiopic/600.css";
+import "@fontsource/noto-sans-ethiopic/700.css";
+import "@fontsource/noto-serif-ethiopic/500.css";
+import "@fontsource/noto-serif-ethiopic/700.css";
 import "./globals.css";
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const notoEthiopic = Noto_Sans_Ethiopic({
-  subsets: ["ethiopic"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-noto-ethiopic",
-});
-const notoSerifEthiopic = Noto_Serif_Ethiopic({
-  subsets: ["ethiopic"],
-  weight: ["500", "700"],
-  variable: "--font-noto-serif-ethiopic",
-});
 
 export const metadata: Metadata = {
   title: "ፍሬ ሰላማ ሰ/ት ቤት | Fre Selama Sunday School",
@@ -25,13 +22,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${notoEthiopic.variable} ${notoSerifEthiopic.variable}`}
-    >
+    <html lang="en">
       <body className="antialiased">{children}</body>
     </html>
   );
 }
-
-

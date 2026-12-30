@@ -73,7 +73,9 @@ class SyncEngine {
   /// Checks whether the server has a cursor ahead of the device's cursor.
   Future<bool> hasNewContent() async {
     final state = await getLocalSyncState();
-    final res = await httpClient.get(Uri.parse('$baseUrl/sync/manifest'));
+    final res = await httpClient
+        .get(Uri.parse('$baseUrl/sync/manifest'))
+        .timeout(const Duration(seconds: 5));
     if (res.statusCode != 200) {
       throw Exception('Manifest check failed (${res.statusCode})');
     }

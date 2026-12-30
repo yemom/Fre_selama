@@ -33,11 +33,11 @@ public interface MezmurRepository extends JpaRepository<Mezmur, UUID> {
           AND m.deleted = false
           AND (:categoryId IS NULL OR m.category.id = :categoryId)
           AND (:featured IS NULL OR m.featured = :featured)
-          AND (:languageCode IS NULL OR LOWER(r.language.code) = LOWER(:languageCode))
-          AND (:q IS NULL OR LOWER(m.primaryTitle) LIKE LOWER(CONCAT('%', :q, '%'))
-               OR LOWER(COALESCE(m.alternativeTitle, '')) LIKE LOWER(CONCAT('%', :q, '%'))
-               OR LOWER(r.title) LIKE LOWER(CONCAT('%', :q, '%'))
-               OR LOWER(COALESCE(a.name, '')) LIKE LOWER(CONCAT('%', :q, '%')))
+          AND (CAST(:languageCode AS string) IS NULL OR LOWER(r.language.code) = LOWER(CAST(:languageCode AS string)))
+          AND (CAST(:q AS string) IS NULL OR LOWER(m.primaryTitle) LIKE LOWER(CONCAT('%', CAST(:q AS string), '%'))
+               OR LOWER(COALESCE(m.alternativeTitle, '')) LIKE LOWER(CONCAT('%', CAST(:q AS string), '%'))
+               OR LOWER(r.title) LIKE LOWER(CONCAT('%', CAST(:q AS string), '%'))
+               OR LOWER(COALESCE(a.name, '')) LIKE LOWER(CONCAT('%', CAST(:q AS string), '%')))
     """)
     Page<Mezmur> searchPublished(
             @Param("categoryId") UUID categoryId,

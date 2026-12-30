@@ -186,6 +186,13 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  updateCategory: (id: string, payload: unknown) =>
+    request<CategoryDto>(`/admin/categories/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+  deleteCategory: (id: string) =>
+    request<void>(`/admin/categories/${id}`, { method: "DELETE" }),
   listArtists: () => request<ArtistDto[]>("/admin/artists"),
   createArtist: (payload: unknown) =>
     request<ArtistDto>("/admin/artists", {
@@ -219,7 +226,17 @@ export const api = {
   },
   getUser: (id: string) => request<UserSummary>(`/admin/users/${id}`),
   listRoles: () => request<unknown[]>("/admin/roles"),
+  updateRole: (
+    id: string,
+    payload: { description?: string; permissionCodes: string[] }
+  ) =>
+    request<unknown>(`/admin/roles/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
   listPermissions: () => request<PermissionDto[]>("/admin/permissions"),
+  deleteUser: (id: string) =>
+    request<void>(`/admin/users/${id}`, { method: "DELETE" }),
   createAdminUser: (payload: {
     email: string;
     password: string;

@@ -28,6 +28,7 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
+    private final PermissionRepository permissionRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
@@ -37,6 +38,7 @@ public class AuthService {
     public AuthService(
             UserRepository userRepository,
             RoleRepository roleRepository,
+            PermissionRepository permissionRepository,
             RefreshTokenRepository refreshTokenRepository,
             PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager,
@@ -44,6 +46,7 @@ public class AuthService {
             AuditService auditService) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
+        this.permissionRepository = permissionRepository;
         this.refreshTokenRepository = refreshTokenRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
@@ -277,6 +280,45 @@ public class AuthService {
         auditService.record(actor.getId(), actor.getUsername(), "USER_ROLES_UPDATED", "USER", target.getId().toString(),
                 "roles=" + target.getRoles().stream().map(Role::getName).toList() + ", status=" + target.getStatus());
         return toSummary(target);
+    }
+
+    @Transactional
+    public void deleteAdminUser(UUID userId, UserPrincipal actor) {
+        if (actor.getId().equals(userId)) {
+            throw new BusinessRuleException("SELF_DELETE_FORBIDDEN", "You cannot delete your own active administrator account");
+        }
+        User target = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User", userId));
+        if (hasRole(target, "SUPER_ADMIN") && target.isActive() && userRepository.countActiveSuperAdmins() <= 1) {
+            throw new BusinessRuleException("LAST_SUPER_ADMIN", "Cannot delete the last active SUPER_ADMIN");
+        }
+        refreshTokenRepository.revokeAllActiveByUserId(target.getId());
+        userRepository.delete(target);
+        auditService.record(actor.getId(), actor.getUsername(), "ADMIN_USER_DELETED", "USER",
+                userId.toString(), "email=" + target.getEmail());
+    }
+
+    @Transactional
+    public Role updateRole(UUID roleId, AuthDtos.UpdateRoleRequest req, UserPrincipal actor) {
+        Role role = roleRepository.findById(roleId)
+                .orElseThrow(() -> new ResourceNotFoundException("Role", roleId));
+        if ("SUPER_ADMIN".equals(role.getName()) && !req.permissionCodes().contains("USER_MANAGE")) {
+            throw new BusinessRuleException("SUPER_ADMIN_PERMISSION_REQUIRED", "SUPER_ADMIN must retain USER_MANAGE permission");
+        }
+        Set<Permission> updatedPermissions = new HashSet<>();
+        for (String code : req.permissionCodes()) {
+            Permission permission = permissionRepository.findByCode(code)
+                    .orElseThrow(() -> new ResourceNotFoundException("Permission", code));
+            updatedPermissions.add(permission);
+        }
+        if (req.description() != null) {
+            role.setDescription(req.description().trim());
+        }
+        role.setPermissions(updatedPermissions);
+        Role saved = roleRepository.save(role);
+        auditService.record(actor.getId(), actor.getUsername(), "ROLE_UPDATED", "ROLE",
+                role.getId().toString(), "role=" + role.getName() + ", permissions=" + req.permissionCodes());
+        return saved;
     }
 
     private void ensureActorCanAssignRoles(UserPrincipal actor, List<String> roleNames) {

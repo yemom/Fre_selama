@@ -88,4 +88,9 @@ public final class AuthDtos {
     public record AdminResetPasswordRequest(
             @NotBlank @Size(min = 8, max = 128) String temporaryPassword
     ) {}
+
+    public record UpdateRoleRequest(
+            @Size(max = 255) String description,
+            @NotNull List<String> permissionCodes
+    ) {}
 }

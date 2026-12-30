@@ -30,6 +30,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void initState() {
     super.initState();
     _loadLocal();
+    Future.microtask(() async {
+      await ref.read(syncProvider.notifier).syncIfOnline();
+      if (mounted) {
+        await _loadLocal();
+      }
+    });
   }
 
   Future<void> _loadLocal() async {
@@ -51,6 +57,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<SyncStatusSnapshot>(syncProvider, (prev, next) {
+      if (next.kind == SyncStatusKind.syncCompleted &&
+          prev?.kind != SyncStatusKind.syncCompleted) {
+        _loadLocal();
+      }
+    });
     final settings = ref.watch(settingsProvider);
     final sync = ref.watch(syncProvider);
     final strings = AppStrings(settings.languageCode);

@@ -18,10 +18,10 @@ public interface MezmurRenditionRepository extends JpaRepository<MezmurRendition
         LEFT JOIN r.sections s
         WHERE m.workflowStatus = com.freselama.api.catalog.WorkflowStatus.PUBLISHED
           AND m.deleted = false
-          AND (:languageCode IS NULL OR LOWER(r.language.code) = LOWER(:languageCode))
-          AND (:q IS NULL OR LOWER(r.title) LIKE LOWER(CONCAT('%', :q, '%'))
-               OR LOWER(m.primaryTitle) LIKE LOWER(CONCAT('%', :q, '%'))
-               OR LOWER(s.textContent) LIKE LOWER(CONCAT('%', :q, '%')))
+          AND (CAST(:languageCode AS string) IS NULL OR LOWER(r.language.code) = LOWER(CAST(:languageCode AS string)))
+          AND (CAST(:q AS string) IS NULL OR LOWER(r.title) LIKE LOWER(CONCAT('%', CAST(:q AS string), '%'))
+               OR LOWER(m.primaryTitle) LIKE LOWER(CONCAT('%', CAST(:q AS string), '%'))
+               OR LOWER(s.textContent) LIKE LOWER(CONCAT('%', CAST(:q AS string), '%')))
     """)
     Page<MezmurRendition> searchPublishedLyrics(
             @Param("languageCode") String languageCode,

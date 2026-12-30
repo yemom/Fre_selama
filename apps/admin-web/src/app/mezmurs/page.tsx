@@ -23,20 +23,49 @@ export default function MezmursListPage() {
   const [items, setItems] = useState<MezmurSummaryDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [canCreate, setCanCreate] = useState(false);
+  const [canDelete, setCanDelete] = useState(false);
   const [query, setQuery] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const user = getStoredUser();
     setCanCreate(user?.roles.includes("SUPER_ADMIN") === true || user?.permissions.includes("MEZMUR_CREATE") === true);
+    setCanDelete(user?.roles.includes("SUPER_ADMIN") === true || user?.permissions.includes("MEZMUR_PUBLISH") === true);
   }, []);
 
-  useEffect(() => {
+  async function loadMezmurs() {
     setLoading(true);
-    api
-      .listMezmurs(statusFilter === "ALL" ? undefined : statusFilter, 0, 50)
-      .then((res) => setItems(res.items))
-      .finally(() => setLoading(false));
+    setError(null);
+    try {
+      const res = await api.listMezmurs(
+        statusFilter === "ALL" ? undefined : statusFilter,
+        0,
+        50
+      );
+      setItems(res.items);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load Mezmurs");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadMezmurs();
   }, [statusFilter]);
+
+  async function handleDeleteMezmur(m: MezmurSummaryDto) {
+    if (!window.confirm(`Delete / unpublish Mezmur "${m.primaryTitle}"?`)) {
+      return;
+    }
+    setError(null);
+    try {
+      await api.deleteMezmur(m.id);
+      await loadMezmurs();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete Mezmur");
+    }
+  }
 
   const visibleItems = items.filter((mezmur) => {
     const needle = query.trim().toLocaleLowerCase();
@@ -87,6 +116,12 @@ export default function MezmursListPage() {
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search Mezmur library…" className="w-full max-w-lg rounded-lg border border-[var(--border-sand)] bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--manuscript-indigo)]/30" />
         </label>
 
+        {error && (
+          <div className="p-3 rounded-lg bg-[#B95135]/10 text-[#B95135] text-sm">
+            {error}
+          </div>
+        )}
+
         <div className="bg-white border border-[var(--border-sand)] rounded-xl overflow-hidden">
           <table className="w-full text-left text-sm">
             <thead className="bg-[var(--surface-parchment)] text-[var(--text-charcoal)] text-xs uppercase">
@@ -126,13 +161,22 @@ export default function MezmursListPage() {
                       <StatusBadge status={m.workflowStatus} />
                     </td>
                     <td className="px-5 py-3.5">v{m.currentVersion}</td>
-                    <td className="px-5 py-3.5 text-right">
+                    <td className="px-5 py-3.5 text-right space-x-3">
                       <Link
                         href={`/mezmurs/${m.id}`}
-                        className="text-[var(--manuscript-indigo)] font-medium hover:underline"
+                        className="text-xs font-semibold text-[var(--manuscript-indigo)] hover:underline"
                       >
-                        Open Editor
+                        Edit
                       </Link>
+                      {canDelete && (
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteMezmur(m)}
+                          className="text-xs font-semibold text-[#B95135] hover:underline cursor-pointer"
+                        >
+                          Delete
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))

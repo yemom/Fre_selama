@@ -67,6 +67,19 @@ export default function UsersPage() {
     }
   }
 
+  async function handleDeleteUser(user: UserSummary) {
+    if (!window.confirm(`Delete user "${user.fullName} (${user.email})"?`)) {
+      return;
+    }
+    setError(null);
+    try {
+      await api.deleteUser(user.id);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete user");
+    }
+  }
+
   return (
     <AdminShell>
       <div className="max-w-6xl mx-auto space-y-5">
@@ -156,17 +169,17 @@ export default function UsersPage() {
                   <td className="px-5 py-3.5">
                     <StatusBadge status={u.status ?? (u.active ? "ACTIVE" : "DEACTIVATED")} />
                   </td>
-                  <td className="px-5 py-3.5 text-right space-x-2">
+                  <td className="px-5 py-3.5 text-right space-x-3">
                     <Link
                       href={`/users/${u.id}`}
                       className="text-xs font-semibold text-[var(--manuscript-indigo)] hover:underline"
                     >
-                      Manage
+                      Edit
                     </Link>
                     {(u.status === "ACTIVE" || (!u.status && u.active)) ? (
                       <button
                         onClick={() => handleStatusChange(u, "SUSPENDED")}
-                        className="text-xs font-semibold text-[#B95135] hover:underline cursor-pointer"
+                        className="text-xs font-semibold text-amber-700 hover:underline cursor-pointer"
                       >
                         Suspend
                       </button>
@@ -178,6 +191,12 @@ export default function UsersPage() {
                         Activate
                       </button>
                     )}
+                    <button
+                      onClick={() => handleDeleteUser(u)}
+                      className="text-xs font-semibold text-[#B95135] hover:underline cursor-pointer"
+                    >
+                      Delete
+                    </button>
                   </td>
                 </tr>
               ))}

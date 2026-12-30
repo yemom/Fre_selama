@@ -36,4 +36,7 @@ public class Role {
     public String getDescription() { return description; }
     public Instant getCreatedAt() { return createdAt; }
     public Set<Permission> getPermissions() { return permissions; }
+
+    public void setDescription(String description) { this.description = description; }
+    public void setPermissions(Set<Permission> permissions) { this.permissions = permissions; }
 }

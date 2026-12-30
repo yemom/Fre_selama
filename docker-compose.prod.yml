@@ -10,3 +10,5 @@ services:
 
   admin-web:
     restart: always
+    environment:
+      COOKIE_SECURE: "true"
