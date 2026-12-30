@@ -195,7 +195,7 @@ void main() {
     expect(find.text('Portfolio', skipOffstage: false), findsOneWidget);
   });
 
-  String _makeJwt({required int expEpochSeconds}) {
+  String makeJwt({required int expEpochSeconds}) {
     final header = base64Url.encode(utf8.encode('{"alg":"HS256","typ":"JWT"}'));
     final payload = base64Url.encode(utf8.encode('{"sub":"u1","exp":$expEpochSeconds}'));
     return '$header.$payload.sig';
@@ -211,13 +211,14 @@ void main() {
       id: 'u1',
       email: '12yemom@gmail.com',
       fullName: 'Esrom Basazinaw',
-      status: 'ACTIVE',
+      preferredLanguage: 'am',
+      active: true,
       roles: const ['SUPER_ADMIN'],
       permissions: const ['MEZMUR_PUBLISH', 'USER_MANAGE'],
     );
 
     await storage.saveSession(
-      accessToken: _makeJwt(expEpochSeconds: futureExp),
+      accessToken: makeJwt(expEpochSeconds: futureExp),
       refreshToken: 'refresh-1',
       user: user,
     );
@@ -229,7 +230,7 @@ void main() {
       if (req.url.path.endsWith('/auth/refresh')) {
         return http.Response(
           jsonEncode({
-            'accessToken': _makeJwt(expEpochSeconds: futureExp),
+            'accessToken': makeJwt(expEpochSeconds: futureExp),
             'refreshToken': 'refresh-2',
             'user': user.toJson(),
           }),
@@ -252,7 +253,7 @@ void main() {
 
     // 2. Expired access token triggers /auth/refresh and rotates refresh token
     await storage.saveSession(
-      accessToken: _makeJwt(expEpochSeconds: pastExp),
+      accessToken: makeJwt(expEpochSeconds: pastExp),
       refreshToken: 'refresh-1',
       user: user,
     );
@@ -268,12 +269,13 @@ void main() {
       id: 'u1',
       email: '12yemom@gmail.com',
       fullName: 'Esrom Basazinaw',
-      status: 'ACTIVE',
+      preferredLanguage: 'am',
+      active: true,
       roles: const ['SUPER_ADMIN'],
       permissions: const ['MEZMUR_PUBLISH'],
     );
     await storage.saveSession(
-      accessToken: _makeJwt(expEpochSeconds: pastExp),
+      accessToken: makeJwt(expEpochSeconds: pastExp),
       refreshToken: 'revoked-refresh',
       user: user,
     );

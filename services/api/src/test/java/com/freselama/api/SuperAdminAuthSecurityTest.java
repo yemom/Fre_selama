@@ -23,6 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @TestPropertySource(properties = {
+        "app.bootstrap.admin-name=Boot Admin",
         "app.bootstrap.admin-email=bootadmin@freselama.org",
         "app.bootstrap.admin-password=BootAdminPassword123!"
 })

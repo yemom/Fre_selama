@@ -38,6 +38,7 @@ jobs:
           distribution: temurin
           java-version: 17
           cache: maven
+          cache-dependency-path: services/api/pom.xml
 
       - name: Run Spring Boot unit & integration tests
         working-directory: services/api
@@ -135,7 +136,7 @@ jobs:
           sed -i 's/POSTGRES_PASSWORD=CHANGE_ME/POSTGRES_PASSWORD=ci_strong_pg_pass/' .env
           sed -i 's/DB_PASSWORD=CHANGE_ME/DB_PASSWORD=ci_strong_pg_pass/' .env
           sed -i 's/JWT_SECRET=CHANGE_WITH_A_SECURE_RANDOM_SECRET_AT_LEAST_64_CHARACTERS_LONG/JWT_SECRET=ci_super_secure_jwt_secret_key_that_is_at_least_64_characters_long_123456/' .env
-          sed -i 's/BOOTSTRAP_ADMIN_PASSWORD=<SET_LOCALLY>/BOOTSTRAP_ADMIN_PASSWORD=CiOwnerSecret123!/' .env
+          sed -i 's/^BOOTSTRAP_ADMIN_PASSWORD=.*/BOOTSTRAP_ADMIN_PASSWORD=CiOwnerSecret123!/' .env
 
       - name: Validate & build Docker Compose stack
         run: |

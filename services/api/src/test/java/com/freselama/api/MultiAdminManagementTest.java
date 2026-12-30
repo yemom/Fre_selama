@@ -204,7 +204,7 @@ class MultiAdminManagementTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "email", "12yemom@gmail.com",
-                                "password", "BootstrapSecret#2026!"
+                                "password", "OwnerSuppliedSecret123!"
                         ))))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();

@@ -93,7 +93,7 @@ public class AuthService {
         return issueTokens(user);
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = ApiException.class)
     public AuthDtos.AuthResponse refresh(AuthDtos.RefreshRequest req) {
         String tokenHash = ChecksumUtil.sha256(req.refreshToken());
         RefreshToken existing = refreshTokenRepository.findByTokenHash(tokenHash)
